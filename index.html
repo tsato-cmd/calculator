@@ -10,6 +10,7 @@
   <div class="calculator">
     <div class="glow-ring"></div>
     <div class="display">
+      <button class="btn-history-toggle" id="historyToggle" title="計算履歴">&#128336;</button>
       <div class="expression" id="expression"></div>
       <div class="result" id="result">0</div>
     </div>
@@ -37,6 +38,16 @@
       <button class="btn btn-num btn-zero" data-value="0">0</button>
       <button class="btn btn-num" data-value=".">.</button>
       <button class="btn btn-eq" data-action="equals">=</button>
+    </div>
+    <div class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <span>履歴</span>
+        <div class="history-header-actions">
+          <button class="history-clear" id="historyClear">消去</button>
+          <button class="history-close" id="historyClose">✕</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
     </div>
   </div>
   <script src="script.js"></script>

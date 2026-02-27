@@ -1,5 +1,53 @@
 'use strict';
 
+// ── History ─────────────────────────────────────────────────────────────
+const MAX_HISTORY = 30;
+const history = [];
+
+function pushHistory(expr, result) {
+  if (result === 'Error') return;
+  history.unshift({ expr, result });
+  if (history.length > MAX_HISTORY) history.pop();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (history.length === 0) {
+    list.innerHTML = '<div class="history-empty">計算履歴はありません</div>';
+    return;
+  }
+  list.innerHTML = history.map((item, i) =>
+    `<div class="history-item" data-index="${i}">
+      <div class="h-expr">${item.expr}</div>
+      <div class="h-result">${item.result}</div>
+    </div>`
+  ).join('');
+
+  list.querySelectorAll('.history-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const item = history[parseInt(el.dataset.index, 10)];
+      state.current    = item.result;
+      state.previous   = '';
+      state.operator   = null;
+      state.resetOnNext = false;
+      state.justEqualed = true;
+      document.querySelectorAll('.btn-op').forEach(b => b.classList.remove('active'));
+      updateDisplay(state.current, item.expr);
+      closeHistory();
+    });
+  });
+}
+
+function toggleHistory() {
+  const panel = document.getElementById('historyPanel');
+  const isOpen = panel.classList.toggle('open');
+  if (isOpen) renderHistory();
+}
+
+function closeHistory() {
+  document.getElementById('historyPanel').classList.remove('open');
+}
+
 // ── State ──────────────────────────────────────────────────────────────
 const state = {
   current: '0',
@@ -108,6 +156,7 @@ function calculate() {
   document.querySelectorAll('.btn-op').forEach(b => b.classList.remove('active'));
   flashResult();
   updateDisplay(state.current, expr);
+  pushHistory(expr, state.current);
 }
 
 function buildExpression() {
@@ -272,3 +321,10 @@ function addKeyboardHint() {
 updateDisplay('0');
 initParticles();
 addKeyboardHint();
+
+document.getElementById('historyToggle').addEventListener('click', toggleHistory);
+document.getElementById('historyClose').addEventListener('click', closeHistory);
+document.getElementById('historyClear').addEventListener('click', () => {
+  history.length = 0;
+  renderHistory();
+});
